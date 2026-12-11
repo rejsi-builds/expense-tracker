@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Currency Converter</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-row">
+            <a class="brand" href="index.html">Expense Tracker</a>
+            <nav class="nav">
+                <a href="index.html">Home</a>
+                <a href="add.html">Add</a>
+                <a href="expenses.html">Expenses</a>
+                <a href="currency.html">Currency</a>
+            </nav>
+            <span class="clock" id="clock">--:--:--</span>
+        </div>
+    </header>
+
+    <main class="container page narrow">
+        <section class="card">
+            <h2>Currency converter</h2>
+            <p class="hint">Live rates from <code>open.er-api.com</code>.</p>
+            <form id="convert-form" novalidate>
+                <div class="field">
+                    <label for="convert-amount">Amount (Lek)</label>
+                    <input type="number" id="convert-amount" name="amount" min="0" step="any">
+                    <span class="error" data-for="amount"></span>
+                </div>
+                <div class="convert-row">
+                    <select id="convert-currency" aria-label="Target currency">
+                        <option>EUR</option>
+                        <option>USD</option>
+                        <option>GBP</option>
+                        <option>CHF</option>
+                        <option>TRY</option>
+                        <option>MKD</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Convert</button>
+                </div>
+            </form>
+            <p class="result" id="convert-result"></p>
+            <p class="converted" id="convert-info"></p>
+        </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="../js/expense.js"></script>
+    <script src="../js/storage.js"></script>
+    <script src="../js/common.js"></script>
+    <script src="../js/currency.js"></script>
+</body>
+
+</html>
