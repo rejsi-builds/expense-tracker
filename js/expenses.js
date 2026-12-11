@@ -1,65 +1,168 @@
 /*
-   Expense class
-   Week 05: objects with classes, validation, try-catch
+   expenses.js: list, stats, filter, search, edit, delete
+   Week 06: DOM + events  |  Week 7: async/await
 */
 
-const CATEGORIES = ["Food", "Transport", "Books", "Rent", "Fun", "Other"];
+const BIG_EXPENSE = 5000; // rows at or above this amount get the "big-expense" class
 
-class Expense {
-    constructor(title, amount, category, date, id = null) {
-        // If no id is given, we create one from the current time plus a random part
-        this.id = id || Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-        this.title = title.trim();
-        this.amount = Number(amount);
-        this.category = category;
-        this.date = date; // stored as "YYYY-MM-DD"
+let allExpenses = [];
+
+document.addEventListener("DOMContentLoaded", function () {
+    const body = document.getElementById("expense-body");
+    const search = document.getElementById("search");
+    const filter = document.getElementById("filter");
+    const modal = document.getElementById("edit-modal");
+    const editForm = document.getElementById("edit-form");
+
+    // load + render
+    async function load() {
+        body.innerHTML = `<tr><td colspan="5" class="empty">Loading...</td></tr>`;
+        allExpenses = await ExpenseStore.getAll();
+        render();
     }
 
-    // Rebuild an Expense from a plain object (what we get back from localStorage).
-    static fromObject(obj) {
-        return new Expense(obj.title, obj.amount, obj.category, obj.date, obj.id);
+    function render() {
+        renderStats();
+        renderCategories();
+        renderTable();
     }
 
-    // Returns an object: { title: "message", amount: "message", ... }
-    // An empty object means the data is valid.
-    static validate(data) {
-        const errors = {};
-        const today = new Date().toISOString().slice(0, 10);
+    function renderStats() {
+        const count = allExpenses.length;
+        const total = allExpenses.reduce((s, e) => s + e.amount, 0);
+        const biggest = allExpenses.reduce((b, e) => (!b || e.amount > b.amount ? e : b), null);
 
-        if (!data.title || data.title.trim().length < 2) {
-            errors.title = "Title must be at least 2 characters.";
+        document.getElementById("stat-total").textContent = Expense.formatMoney(total);
+        document.getElementById("stat-count").textContent = count;
+        document.getElementById("stat-average").textContent =
+            Expense.formatMoney(count ? total / count : 0);
+        document.getElementById("stat-biggest").textContent =
+            biggest ? `${biggest.title} (${biggest.formattedAmount})` : "none";
+    }
+
+    function renderCategories() {
+        const list = document.getElementById("category-list");
+        const totals = {};
+        allExpenses.forEach(e => (totals[e.category] = (totals[e.category] || 0) + e.amount));
+
+        const rows = CATEGORIES.filter(c => totals[c]).map(
+            c => `<li><span><span class="badge badge-${c}">${c}</span></span><span>${Expense.formatMoney(totals[c])}</span></li>`
+        );
+        list.innerHTML = rows.length ? rows.join("") : `<li><span>No data yet</span><span>0 Lek</span></li>`;
+    }
+
+    function visibleExpenses() {
+        const text = search.value.trim().toLowerCase();
+        const category = filter.value;
+        return allExpenses
+            .filter(e => !category || e.category === category)
+            .filter(e => !text || e.title.toLowerCase().includes(text))
+            .sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function renderTable() {
+        const list = visibleExpenses();
+        document.getElementById("list-count").textContent =
+            allExpenses.length ? `(${list.length} of ${allExpenses.length})` : "";
+
+        if (allExpenses.length === 0) {
+            body.innerHTML = `<tr><td colspan="5" class="empty">No expenses yet.
+                <a href="add.html">Add one</a> or
+                <button type="button" class="link-btn" id="load-sample">load sample data</button>.</td></tr>`;
+            return;
+        }
+        if (list.length === 0) {
+            body.innerHTML = `<tr><td colspan="5" class="empty">No results.</td></tr>`;
+            return;
         }
 
-        const amount = Number(data.amount);
-        if (data.amount === "" || Number.isNaN(amount)) {
-            errors.amount = "Amount must be a number.";
-        } else if (amount <= 0) {
-            errors.amount = "Amount must be greater than zero.";
+        body.innerHTML = list.map(e => `
+            <tr class="${e.amount >= BIG_EXPENSE ? "big-expense" : ""}">
+                <td>${e.formattedDate}</td>
+                <td>${escapeHtml(e.title)}</td>
+                <td><span class="badge badge-${e.category}">${e.category}</span></td>
+                <td class="num">${e.formattedAmount}</td>
+                <td class="actions">
+                    <button type="button" class="btn btn-small" data-action="edit" data-id="${e.id}">Edit</button>
+                    <button type="button" class="btn btn-danger btn-small" data-action="delete" data-id="${e.id}">Delete</button>
+                </td>
+            </tr>`).join("");
+    }
+
+    // events (delegation on the table body)
+    body.addEventListener("click", async function (event) {
+        if (event.target.id === "load-sample") {
+            await ExpenseStore.loadSample();
+            showToast("Sample data loaded", "success");
+            return load();
         }
 
-        if (!CATEGORIES.includes(data.category)) {
-            errors.category = "Please choose a category.";
+        const btn = event.target.closest("button[data-action]");
+        if (!btn) return;
+        const id = btn.dataset.id;
+
+        if (btn.dataset.action === "delete") {
+            if (!confirm("Delete this expense?")) return;
+            await ExpenseStore.remove(id);
+            showToast("Expense deleted", "success");
+            load();
+        } else {
+            openEdit(id);
         }
+    });
 
-        if (!data.date) {
-            errors.date = "Please choose a date.";
-        } else if (data.date > today) {
-            errors.date = "Date cannot be in the future.";
-        }
+    search.addEventListener("input", renderTable);
+    filter.addEventListener("change", renderTable);
 
-        return errors;
+    document.getElementById("delete-all").addEventListener("click", async function () {
+        if (allExpenses.length === 0) return showToast("Nothing to delete");
+        if (!confirm("Delete all expenses?")) return;
+        await ExpenseStore.clear();
+        showToast("All expenses deleted", "success");
+        load();
+    });
+
+    // edit modal
+    function openEdit(id) {
+        const e = allExpenses.find(x => x.id === id);
+        if (!e) return;
+        showErrors(editForm, {});
+        editForm.elements.id.value = e.id;
+        editForm.elements.title.value = e.title;
+        editForm.elements.amount.value = e.amount;
+        editForm.elements.category.value = e.category;
+        editForm.elements.date.value = e.date;
+        editForm.elements.date.max = new Date().toISOString().slice(0, 10);
+        modal.classList.add("open");
+        editForm.elements.title.focus();
     }
 
-    get formattedAmount() {
-        return Expense.formatMoney(this.amount);
+    function closeEdit() {
+        modal.classList.remove("open");
     }
 
-    get formattedDate() {
-        const d = new Date(this.date + "T00:00:00");
-        return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-    }
+    document.getElementById("edit-cancel").addEventListener("click", closeEdit);
+    modal.addEventListener("click", ev => { if (ev.target === modal) closeEdit(); });
+    document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeEdit(); });
 
-    static formatMoney(value, currency = "Lek") {
-        return value.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " " + currency;
-    }
-}
+    editForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const data = {
+            title: editForm.elements.title.value,
+            amount: editForm.elements.amount.value,
+            category: editForm.elements.category.value,
+            date: editForm.elements.date.value
+        };
+        const errors = Expense.validate(data);
+        showErrors(editForm, errors);
+        if (Object.keys(errors).length > 0) return;
+
+        const updated = new Expense(data.title, data.amount, data.category, data.date, editForm.elements.id.value);
+        await ExpenseStore.update(updated);
+        closeEdit();
+        showToast("Changes saved", "success");
+        load();
+    });
+
+    load();
+});
