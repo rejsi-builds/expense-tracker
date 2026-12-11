@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Expenses</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-row">
+            <a class="brand" href="index.html">Expense Tracker</a>
+            <nav class="nav">
+                <a href="index.html">Home</a>
+                <a href="add.html">Add</a>
+                <a href="expenses.html">Expenses</a>
+                <a href="currency.html">Currency</a>
+            </nav>
+            <span class="clock" id="clock">--:--:--</span>
+        </div>
+    </header>
+
+    <main class="container page">
+        <section class="stats">
+            <div class="card stat">
+                <span class="stat-label">Total spent</span>
+                <span class="stat-value" id="stat-total">0 Lek</span>
+            </div>
+            <div class="card stat">
+                <span class="stat-label">Expenses</span>
+                <span class="stat-value" id="stat-count">0</span>
+            </div>
+            <div class="card stat">
+                <span class="stat-label">Average</span>
+                <span class="stat-value" id="stat-average">0 Lek</span>
+            </div>
+            <div class="card stat">
+                <span class="stat-label">Biggest</span>
+                <span class="stat-value stat-small" id="stat-biggest">none</span>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>By category</h2>
+            <ul class="simple-list" id="category-list">
+                <li><span>No data yet</span><span>0 Lek</span></li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <div class="toolbar">
+                <h2>Expenses <span class="count" id="list-count"></span></h2>
+                <div class="toolbar-controls">
+                    <input type="search" id="search" placeholder="Search..." aria-label="Search by title">
+                    <select id="filter" aria-label="Filter by category">
+                        <option value="">All categories</option>
+                        <option>Food</option>
+                        <option>Transport</option>
+                        <option>Books</option>
+                        <option>Rent</option>
+                        <option>Fun</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <table class="expense-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th class="num">Amount</th>
+                        <th class="actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="expense-body"></tbody>
+            </table>
+
+            <div class="danger-zone">
+                <button type="button" class="btn btn-danger btn-small" id="delete-all">Delete all expenses</button>
+            </div>
+        </section>
+
+        <div class="modal-overlay" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-heading">
+            <div class="modal">
+                <h2 id="edit-heading">Edit expense</h2>
+                <form id="edit-form" novalidate>
+                    <input type="hidden" name="id">
+                    <div class="field">
+                        <label for="edit-title">Title</label>
+                        <input type="text" id="edit-title" name="title" placeholder="e.g. Lunch with classmates"
+                            autocomplete="off">
+                        <span class="error" data-for="title"></span>
+                    </div>
+                    <div class="field">
+                        <label for="edit-amount">Amount (Lek)</label>
+                        <input type="number" id="edit-amount" name="amount" min="0" step="any" placeholder="0">
+                        <span class="error" data-for="amount"></span>
+                    </div>
+                    <div class="field">
+                        <label for="edit-category">Category</label>
+                        <select id="edit-category" name="category">
+                            <option value="">Choose a category</option>
+                            <option>Food</option>
+                            <option>Transport</option>
+                            <option>Books</option>
+                            <option>Rent</option>
+                            <option>Fun</option>
+                            <option>Other</option>
+                        </select>
+                        <span class="error" data-for="category"></span>
+                    </div>
+                    <div class="field">
+                        <label for="edit-date">Date</label>
+                        <input type="date" id="edit-date" name="date">
+                        <span class="error" data-for="date"></span>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn" id="edit-cancel">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="../js/expense.js"></script>
+    <script src="../js/storage.js"></script>
+    <script src="../js/common.js"></script>
+    <script src="../js/expenses.js"></script>
+</body>
+
+</html>
