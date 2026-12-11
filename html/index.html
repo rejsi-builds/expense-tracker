@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Expense Tracker</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-row">
+            <a class="brand" href="index.html">Expense Tracker</a>
+            <nav class="nav">
+                <a href="index.html">Home</a>
+                <a href="add.html">Add</a>
+                <a href="expenses.html">Expenses</a>
+                <a href="currency.html">Currency</a>
+            </nav>
+            <span class="clock" id="clock">--:--:--</span>
+        </div>
+    </header>
+
+    <main class="container page">
+        <section class="hero">
+            <h1>Track your student expenses</h1>
+            <p>Log your spending, see where it goes and convert your total to other currencies.</p>
+            <a class="btn btn-primary btn-inline" href="add.html">Add expense</a>
+        </section>
+
+        <section class="stats">
+            <div class="card stat">
+                <span class="stat-label">Expenses saved</span>
+                <span class="stat-value" id="stat-count">0</span>
+            </div>
+            <div class="card stat">
+                <span class="stat-label">Total spent</span>
+                <span class="stat-value" id="stat-total">0 Lek</span>
+            </div>
+            <div class="card stat">
+                <span class="stat-label">Most recent</span>
+                <span class="stat-value stat-small" id="stat-latest">none yet</span>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Pages</h2>
+            <ul class="page-list">
+                <li><a href="add.html">Add</a>: record a new expense.</li>
+                <li><a href="expenses.html">Expenses</a>: totals, search, edit and delete.</li>
+                <li><a href="currency.html">Currency</a>: convert your total with live rates.</li>
+            </ul>
+        </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="../js/expense.js"></script>
+    <script src="../js/storage.js"></script>
+    <script src="../js/common.js"></script>
+    <script src="../js/index.js"></script>
+</body>
+
+</html>
