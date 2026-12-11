@@ -2,7 +2,7 @@
 
 A simple expense tracker for students, developed as part of the Web Technologies & Programming course (Weeks 01–06).
 
-🔗 **Live Demo:** https://your-project.pages.dev
+🔗 **Live Demo:** https://expense-tracker.rejsihaxhiaj30.workers.dev/
 
 ## Main Technologies Used
 - **HTML5** – Page structure and forms
