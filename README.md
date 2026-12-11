@@ -1,6 +1,6 @@
 # 💸 Expense Tracker
 
-A simple expense tracker for students, developed as part of the Web Technologies & Programming course (Weeks 01–06).
+A simple expense tracker for students, developed as part of the Web Technologies & Programming course (W01–06).
 
 🔗 **Live Demo:** https://expense-tracker.rejsihaxhiaj30.workers.dev/
 
